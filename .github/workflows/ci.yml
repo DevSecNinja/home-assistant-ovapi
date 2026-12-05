@@ -16,10 +16,10 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: DevSecNinja/.github/.github/workflows/lint.yml@eadb4f166f27d0864147189741c7596560be39dd # v3.6.0
+    uses: DevSecNinja/.github/.github/workflows/lint.yml@e28a49a14d4530962b165e0d35a8a331b2b42f23 # v3.7.1
     with:
       # renovate: datasource=github-releases depName=jdx/mise
-      mise-version: "2026.11.8"
+      mise-version: "2026.11.11"
       lint-fail-on-error: true
       lint-go: false
       lint-yamllint: false
@@ -42,10 +42,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: "2026.11.8"
+          version: "2026.11.11"
       - run: mise run install
         if: matrix.runtime == 'locked'
       - run: mise run test
