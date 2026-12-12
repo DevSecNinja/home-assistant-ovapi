@@ -19,7 +19,7 @@ jobs:
     uses: DevSecNinja/.github/.github/workflows/lint.yml@e28a49a14d4530962b165e0d35a8a331b2b42f23 # v3.7.1
     with:
       # renovate: datasource=github-releases depName=jdx/mise
-      mise-version: "2026.11.11"
+      mise-version: "2026.11.14"
       lint-fail-on-error: true
       lint-go: false
       lint-yamllint: false
@@ -42,10 +42,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: "2026.11.11"
+          version: "2026.11.14"
       - run: mise run install
         if: matrix.runtime == 'locked'
       - run: mise run test
@@ -56,7 +56,7 @@ jobs:
         if: matrix.runtime == 'minimum'
         env:
           PYTEST_ADDOPTS: --junitxml=test-results.xml
-      - uses: DevSecNinja/.github/actions/test-report@5452dbd33d61b4fc58b1780f57e0b60ff131be75 # v4.10.0
+      - uses: DevSecNinja/.github/actions/test-report@660bafe52392fc9d8aa36a571ca8fbc3eb9895d7 # v4.12.2
         if: always()
         with:
           paths: test-results.xml
