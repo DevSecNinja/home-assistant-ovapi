@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: DevSecNinja/.github/.github/workflows/lint.yml@e28a49a14d4530962b165e0d35a8a331b2b42f23 # v3.7.1
+    uses: DevSecNinja/.github/.github/workflows/lint.yml@9ff5eeebf97f7884479f42fc4b7aa9622604f85a # v6.0.1
     with:
       # renovate: datasource=github-releases depName=jdx/mise
       mise-version: "2026.11.14"
@@ -56,7 +56,7 @@ jobs:
         if: matrix.runtime == 'minimum'
         env:
           PYTEST_ADDOPTS: --junitxml=test-results.xml
-      - uses: DevSecNinja/.github/actions/test-report@660bafe52392fc9d8aa36a571ca8fbc3eb9895d7 # v4.12.2
+      - uses: DevSecNinja/.github/actions/test-report@9ff5eeebf97f7884479f42fc4b7aa9622604f85a # v6.0.1
         if: always()
         with:
           paths: test-results.xml
