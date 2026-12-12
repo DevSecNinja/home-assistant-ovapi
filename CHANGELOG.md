@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/DevSecNinja/home-assistant-ovapi/compare/v0.1.0...v0.1.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ci:** drop the workflow-level write grant from config-sync ([#81](https://github.com/DevSecNinja/home-assistant-ovapi/issues/81)) ([76cf41d](https://github.com/DevSecNinja/home-assistant-ovapi/commit/76cf41de9c9ae8c57f3371de85a45860eab8d7b6))
+
 ## 0.1.0 (2026-11-08)
 
 
