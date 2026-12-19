@@ -19,7 +19,7 @@ jobs:
     uses: DevSecNinja/.github/.github/workflows/lint.yml@e28a49a14d4530962b165e0d35a8a331b2b42f23 # v3.7.1
     with:
       # renovate: datasource=github-releases depName=jdx/mise
-      mise-version: "2026.11.14"
+      mise-version: "2026.12.3"
       lint-fail-on-error: true
       lint-go: false
       lint-yamllint: false
@@ -45,7 +45,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: "2026.11.14"
+          version: "2026.12.3"
       - run: mise run install
         if: matrix.runtime == 'locked'
       - run: mise run test
