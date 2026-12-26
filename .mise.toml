@@ -5,15 +5,15 @@ min_version = "2026.11.14"
 SPECIFY_FEATURE_DIRECTORY = "specs/005-local-favourite-insights"
 
 [tools]
-python = "3.14.10"
-uv = "0.13.13"
-dprint = "0.66.1"
+python = "3.14.11"
+uv = "0.13.14"
+dprint = "0.66.3"
 yamlfmt = "0.21.0"
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
 gitleaks = "8.30.1"
 zizmor = "1.33.1"
-lefthook = "2.3.1"
+lefthook = "2.3.2"
 
 [tasks.install]
 run = "uv sync --locked"
@@ -44,7 +44,7 @@ run = "uv run --locked --group e2e pytest tests/ui/test_native_picker.py -m fron
 run = "uv run --locked python -m scripts.check_package"
 
 [tasks.specify]
-run = "uvx --from specify-cli==1.4.8 specify"
+run = "uvx --from specify-cli==1.5.0 specify"
 
 [tasks.check]
 depends = ["test", "test-minimum", "lint", "typecheck", "package"]
