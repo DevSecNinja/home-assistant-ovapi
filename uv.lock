@@ -1156,11 +1156,11 @@ wheels = [
 
 [[package]]
 name = "home-assistant-frontend"
-version = "20260930.5"
+version = "20261125.6"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c1/0d/e8bf54c2ef163a668b9dbcf1cfff9d4aba4a07c576b12f89b5f43ec9c7c1/home_assistant_frontend-20260930.5.tar.gz", hash = "sha256:e336712f66687f5b3e0643fdd31bdf4b946b47f08f7f94d9f9e599a40df29473", size = 109917155, upload-time = "2026-10-23T13:24:22.127Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/15/a5/d67d62389b3d2ce1ef5320adb4ca1f84a9a4b2db836f01a374be17128f3a/home_assistant_frontend-20261125.6.tar.gz", hash = "sha256:e09a8b22771b00f4d4c0d9e05163a890d424e76983b767ae426123592e211ca4", size = 118110946, upload-time = "2026-12-11T12:29:57.563Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/d1/e02a835dd5840c5219c4934db265e395a661a7882e0b68c96c1589d3c2d2/home_assistant_frontend-20260930.5-py3-none-any.whl", hash = "sha256:9cc03b3d2a43e93c6e57cc20b322c98cce61be7a35d7c1df1021e279d22d1f9b", size = 110686791, upload-time = "2026-10-23T13:24:17.338Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/00/df5cd5fd979d10660294b83691019a997c3c051be6bb76ba1939f304cd04/home_assistant_frontend-20261125.6-py3-none-any.whl", hash = "sha256:2f4bce16273f15551a8c8ad410f10751fd3609f864bd918b99d24b57bafe8cba", size = 118922184, upload-time = "2026-12-11T12:29:52.198Z" },
 ]
 
 [[package]]
@@ -1191,7 +1191,7 @@ dev = [
     { name = "ruff", specifier = "==0.17.7" },
 ]
 e2e = [
-    { name = "home-assistant-frontend", specifier = "==20260930.5" },
+    { name = "home-assistant-frontend", specifier = "==20261125.6" },
     { name = "playwright", specifier = "==1.66.0" },
 ]
 minimum = [{ name = "pytest-homeassistant-custom-component", specifier = "==0.13.371" }]
