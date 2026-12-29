@@ -19,7 +19,11 @@ RENOVATE_WORKFLOW_VERSION = re.compile(
 )
 
 
-def _check_mise_ci_versions(minimum: str, workflow: str) -> None:
+def _calver(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
+def _mise_ci_pins(workflow: str) -> list[str]:
     pins = []
     for job in yaml.safe_load(workflow)["jobs"].values():
         if job.get("uses", "").startswith(
@@ -29,8 +33,18 @@ def _check_mise_ci_versions(minimum: str, workflow: str) -> None:
         for step in job.get("steps", []):
             if step.get("uses", "").startswith("jdx/mise-action@"):
                 pins.append(step["with"]["version"])
-    assert pins and all(pin == minimum for pin in pins), (
-        "CI mise installation pins must equal .mise.toml min_version"
+    return pins
+
+
+def _check_mise_ci_versions(minimum: str, workflow: str) -> None:
+    # The shared Renovate config keeps min_version 30 days behind the latest
+    # mise release and the CI pins 14 days behind, so CI may lead the floor.
+    pins = _mise_ci_pins(workflow)
+    assert pins and len(set(pins)) == 1, (
+        "CI mise installation pins must all be the same version"
+    )
+    assert _calver(pins[0]) >= _calver(minimum), (
+        "CI mise installation pins must not be older than .mise.toml min_version"
     )
     tracked = [
         match["currentValue"]
@@ -96,16 +110,32 @@ def test_actionlint_runner_labels(label, valid):
         assert "[runner-label]" in output
 
 
-def test_coherent_mise_version_bump(mise_ci):
+def test_mise_min_version_tracked_by_renovate():
+    # Mirrors the "Process min_version in .mise.toml" custom manager in
+    # DevSecNinja/.github .renovate/customManagers.json5.
+    root = Path(__file__).resolve().parents[1]
+    assert re.search(
+        r"# renovate: datasource=github-releases depName=jdx/mise\r?\n"
+        r'min_version = "[^"]+"',
+        (root / ".mise.toml").read_text(),
+    )
+
+
+@pytest.mark.parametrize("bumped", ["minimum", "ci"])
+def test_coherent_mise_version_bump(mise_ci, bumped):
     minimum, workflow = mise_ci
-    bumped = "2099.1.0"
-    _check_mise_ci_versions(bumped, workflow.replace(minimum, bumped))
+    pin = _mise_ci_pins(workflow)[0]
+    if bumped == "minimum":
+        minimum = pin
+    workflow = workflow.replace(f'"{pin}"', '"2099.1.0"')
+    _check_mise_ci_versions(minimum, workflow)
 
 
 @pytest.mark.parametrize("field", ["mise-version", "version"])
-@pytest.mark.parametrize("failure", ["mismatch", "unannotated"])
+@pytest.mark.parametrize("failure", ["mismatch", "older", "unannotated"])
 def test_ci_mise_version_drift_rejected(mise_ci, field, failure):
     minimum, workflow = mise_ci
+    pin = _mise_ci_pins(workflow)[0]
     lines = workflow.splitlines(keepends=True)
     index = next(
         index
@@ -113,8 +143,11 @@ def test_ci_mise_version_drift_rejected(mise_ci, field, failure):
         if line.strip().startswith(f"{field}:")
     )
     if failure == "mismatch":
-        lines[index] = lines[index].replace(minimum, "0.0.0")
-        message = "must equal .mise.toml min_version"
+        lines[index] = lines[index].replace(pin, "2099.1.0")
+        message = "must all be the same version"
+    elif failure == "older":
+        lines = [line.replace(f'"{pin}"', '"2000.1.0"') for line in lines]
+        message = "must not be older than .mise.toml min_version"
     else:
         lines[index - 1] = ""
         message = "must have a Renovate annotation"
