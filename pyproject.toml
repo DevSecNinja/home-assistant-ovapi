@@ -20,6 +20,17 @@ e2e = ["home-assistant-frontend==20260930.5", "playwright==1.66.0"]
 
 [tool.uv]
 conflicts = [[{ group = "dev" }, { group = "minimum" }]]
+# Security floors for test-only packages that Home Assistant pins exactly.
+# Overrides apply to every group, including `minimum`, and stop security
+# updates from failing as unresolvable. Remove each line once both pinned
+# Home Assistant versions require at least that version.
+override-dependencies = [
+  # HA 2026.10.x pins pillow==12.3.0; 13.0.0 fixes all open advisories
+  # except GHSA-rr9w-vmjp-9cg9, which has no patched release yet.
+  "pillow>=13.0.0",
+  # HA 2026.10.0 (the `minimum` group) pins uv==0.12.23; GHSA-hq85-5cpj-mr62.
+  "uv>=0.13.4",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
