@@ -7,10 +7,10 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
 from custom_components.ovapi.client import ApiError
 from custom_components.ovapi.coordinator import get_coordinator
-from tests.harness import AiohttpClientMockResponse
 
 from .test_config_flow import finish_progress
 from .test_coordinator import tick

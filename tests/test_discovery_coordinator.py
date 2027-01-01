@@ -183,7 +183,7 @@ async def test_cold_pair_after_recent_board_poll(hass, api, payload, freezer):
 async def test_shared_response_relative_backoff_blocks_interactive_pair(
     hass, api, freezer
 ):
-    from tests.harness import AiohttpClientMockResponse
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
     async def slow_limit(method, url, data):
         freezer.tick(19)

@@ -7,7 +7,7 @@ then use the [companion Lovelace cards](https://github.com/DevSecNinja/lovelace-
 for upcoming departures and local "leave in" countdowns.
 
 **Custom integration, not an officially rated Gold/Platinum integration.**
-Home Assistant 2026.10 or newer is required. This repository is HACS-ready; the
+Home Assistant 2026.11 or newer is required. This repository is HACS-ready; the
 integration has no release publication automation yet.
 [Nederlands](docs/README.nl.md).
 

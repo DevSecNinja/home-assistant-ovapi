@@ -18,8 +18,7 @@ mise exec -- lefthook run pre-commit
 
 Python 3.14.8 and uv 0.12.20 are pinned in `.mise.toml`; `uv.lock` pins both
 test environments: development HA 2026.12.4 / pytest-homeassistant 2026.12.4,
-and declared minimum HA 2026.10.0 / pytest-homeassistant-custom-component
-0.13.371. Commands use
+and declared minimum HA 2026.11.0 / pytest-homeassistant 2026.11.0. Commands use
 `--locked`: dependency drift fails instead of silently updating the lock.
 Both test tasks fail unless every integration
 module exceeds 95% statement **and** branch coverage; config flow requires 100%
@@ -68,21 +67,18 @@ Renovate therefore excludes only this fixture in the `minimum` dependency group;
 the development fixture remains managed.
 There is no arbitrary maximum HA version or runtime rejection of manual installs.
 
-#### HA test fixture packages
+#### HA test fixture package
 
-The development group uses Home Assistant's own
+Both groups use Home Assistant's own
 [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which
 HA core publishes for each release and which pins that HA version exactly.
 It replaces `pytest-homeassistant-custom-component`, whose maintainer marked it
-broken once HA core shipped its own package; its last release pins HA 2026.10.4.
-`pytest-homeassistant` starts at HA 2026.11.0, so the `minimum` group keeps
-`pytest-homeassistant-custom-component==0.13.371` (HA 2026.10.0) until the
-supported floor moves to 2026.11.0 or later. At that point, switch the `minimum`
-group to the `pytest-homeassistant` release that equals the new floor. The guard
-accepts exactly one of the two packages per group, and the groups stay mutually
-exclusive because both provide the same fixtures. Tests import helpers through
-`tests/harness.py`, which picks whichever package is installed. Both plugins
-register themselves through pytest entry points. `-p no:respx` follows
+broken once HA core shipped its own package. `pytest-homeassistant` starts at
+HA 2026.11.0, which is why that is the supported floor. The two groups pin
+different releases of the same package, so they stay mutually exclusive. Tests
+import helpers from `pytest_homeassistant` directly, and the plugin registers
+itself through a pytest entry point. `pytest-cov` and `pytest-timeout` are not
+among its dependencies, so each group pins them. `-p no:respx` follows
 `pytest-homeassistant`'s setup: it lets HA install its httpx alias before respx
 loads, while HA's HTTP mocks still use respx directly.
 
@@ -147,12 +143,12 @@ not injected application state.
 
 Run the same browser checks on the declared minimum without mixing fixture groups.
 The `e2e` group's frontend follows the development HA, so overlay the release
-HA 2026.10.0's frontend manifest requires:
+HA 2026.11.0's frontend manifest requires:
 
 ```sh
 UV_PROJECT_ENVIRONMENT=.venv-minimum OVAPI_UI_ARTIFACTS=.ha-e2e/minimum-evidence \
   mise exec -- uv run --locked --no-default-groups --group minimum --group e2e \
-  --with home-assistant-frontend==20260930.2 \
+  --with home-assistant-frontend==20261028.4 \
   pytest tests/ui/test_native_picker.py -m frontend --no-cov --timeout=60
 ```
 
@@ -185,7 +181,7 @@ the unchanged card selector with an unavailable combined entity. The artifact
 records the bundle SHA-256 and actual upstream count (one batched request, unchanged
 by combining, editing or card rendering). Without `OVAPI_CARD_BUNDLE`, only this
 optional browser test skips. Use the minimum environment/group flags above to
-repeat against HA 2026.10.0. The current frontend's default overview uses its own
+repeat against HA 2026.11.0. The current frontend's default overview uses its own
 strategy, so this harness creates a separate named storage dashboard.
 
 For local diagnostic device-page proof and the peer's grouped walking-aware
