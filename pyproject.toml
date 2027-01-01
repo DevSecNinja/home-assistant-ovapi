@@ -8,15 +8,23 @@ requires-python = "==3.14.11"
 dependencies = []
 
 [dependency-groups]
+# Home Assistant's own test package; its release pins the matching HA exactly.
+# pytest-cov and pytest-timeout came transitively with the former
+# pytest-homeassistant-custom-component fixture and are pinned here instead.
 dev = [
-  "pytest-homeassistant-custom-component==0.13.375",
+  "pytest-homeassistant==2026.12.4",
+  "pytest-cov==7.1.0",
+  "pytest-timeout==2.4.0",
   "mypy==2.4.1",
   "ruff==0.17.7",
 ]
 # This fixture's own HA pin must equal hacs.json's declared minimum.
 # Update deliberately with the supported floor, not with routine dev updates.
+# pytest-homeassistant starts at HA 2026.11.0, so the 2026.10.0 floor keeps the
+# deprecated pytest-homeassistant-custom-component release that pins it.
 minimum = ["pytest-homeassistant-custom-component==0.13.371"]
-e2e = ["home-assistant-frontend==20260930.5", "playwright==1.66.0"]
+# The frontend must equal the dev HA core's frontend manifest requirement.
+e2e = ["home-assistant-frontend==20261125.7", "playwright==1.66.0"]
 
 [tool.uv]
 conflicts = [[{ group = "dev" }, { group = "minimum" }]]
@@ -37,7 +45,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-m 'not frontend' --disable-socket --allow-unix-socket --cov=custom_components.ovapi --cov-branch --cov-report=term-missing --cov-report=json:coverage.json"
+addopts = "-p no:respx -m 'not frontend' --disable-socket --allow-unix-socket --cov=custom_components.ovapi --cov-branch --cov-report=term-missing --cov-report=json:coverage.json"
 markers = ["frontend: optional actual HA frontend browser evidence (requires e2e group)"]
 
 [tool.coverage.run]

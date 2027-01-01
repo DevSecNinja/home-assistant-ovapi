@@ -17,8 +17,9 @@ mise exec -- lefthook run pre-commit
 ```
 
 Python 3.14.8 and uv 0.12.20 are pinned in `.mise.toml`; `uv.lock` pins both
-test environments: development HA 2026.10.1 / pytest-homeassistant-custom-component
-0.13.372, and declared minimum HA 2026.10.0 / fixture 0.13.371. Commands use
+test environments: development HA 2026.12.4 / pytest-homeassistant 2026.12.4,
+and declared minimum HA 2026.10.0 / pytest-homeassistant-custom-component
+0.13.371. Commands use
 `--locked`: dependency drift fails instead of silently updating the lock.
 Both test tasks fail unless every integration
 module exceeds 95% statement **and** branch coverage; config flow requires 100%
@@ -64,9 +65,26 @@ fixture release for the `minimum` group, run `mise exec -- uv lock`, and run
 the exact-runtime check. Routine development-fixture/Renovate updates must **not**
 automatically raise the minimum; keep the minimum profile intact and test both.
 Renovate therefore excludes only this fixture in the `minimum` dependency group;
-the development fixture remains managed. Fixture 0.13.372 requires HA 2026.10.1
-and cannot replace minimum fixture 0.13.371 while the supported floor is 2026.10.0.
+the development fixture remains managed.
 There is no arbitrary maximum HA version or runtime rejection of manual installs.
+
+#### HA test fixture packages
+
+The development group uses Home Assistant's own
+[`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which
+HA core publishes for each release and which pins that HA version exactly.
+It replaces `pytest-homeassistant-custom-component`, whose maintainer marked it
+broken once HA core shipped its own package; its last release pins HA 2026.10.4.
+`pytest-homeassistant` starts at HA 2026.11.0, so the `minimum` group keeps
+`pytest-homeassistant-custom-component==0.13.371` (HA 2026.10.0) until the
+supported floor moves to 2026.11.0 or later. At that point, switch the `minimum`
+group to the `pytest-homeassistant` release that equals the new floor. The guard
+accepts exactly one of the two packages per group, and the groups stay mutually
+exclusive because both provide the same fixtures. Tests import helpers through
+`tests/harness.py`, which picks whichever package is installed. Both plugins
+register themselves through pytest entry points. `-p no:respx` follows
+`pytest-homeassistant`'s setup: it lets HA install its httpx alias before respx
+loads, while HA's HTTP mocks still use respx directly.
 
 ### Integration release identity
 
@@ -103,6 +121,12 @@ mise run test-ui
 ```
 
 The optional locked `e2e` group provides HA's matching frontend and Playwright.
+Its `home-assistant-frontend` pin must equal the requirement in the development
+HA core's `homeassistant/components/frontend/manifest.json` (20261125.7 for HA
+2026.12.4). Renovate can't read that manifest, and the newest frontend usually
+targets the next HA beta, so frontend updates wait for approval on the dependency
+dashboard and never automerge. When Renovate moves `pytest-homeassistant` to a
+new HA release, approve or hand-edit the frontend to that release's requirement.
 The normal/minimum suites exclude the `frontend` marker; they still exercise real
 HTTP config/options/reconfigure serialization. `test-ui` launches an isolated HA
 fixture on loopback and a browser, intercepts upstream HTTP with synthetic data,
@@ -121,11 +145,14 @@ server pause. A failed request returns a preserved form; resubmission waits
 automatically. Checkboxes are exercised through native keyboard/label interaction,
 not injected application state.
 
-Run the same browser checks on the declared minimum without mixing fixture groups:
+Run the same browser checks on the declared minimum without mixing fixture groups.
+The `e2e` group's frontend follows the development HA, so overlay the release
+HA 2026.10.0's frontend manifest requires:
 
 ```sh
 UV_PROJECT_ENVIRONMENT=.venv-minimum OVAPI_UI_ARTIFACTS=.ha-e2e/minimum-evidence \
   mise exec -- uv run --locked --no-default-groups --group minimum --group e2e \
+  --with home-assistant-frontend==20260930.2 \
   pytest tests/ui/test_native_picker.py -m frontend --no-cov --timeout=60
 ```
 

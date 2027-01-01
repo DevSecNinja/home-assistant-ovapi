@@ -4,12 +4,14 @@ import argparse
 import json
 import re
 import tomllib
-from importlib.metadata import requires, version
+from importlib.metadata import PackageNotFoundError, requires, version
 from pathlib import Path
 
 from packaging.requirements import Requirement
 
-FIXTURE = "pytest-homeassistant-custom-component"
+# Home Assistant's own test package, and the deprecated predecessor that only
+# the `minimum` profile still uses for a floor older than its first release.
+FIXTURES = ("pytest-homeassistant", "pytest-homeassistant-custom-component")
 
 
 def stable_version(value: object) -> tuple[int, int, int]:
@@ -45,27 +47,36 @@ def check_compatibility(profile: str = "dev", root: Path = Path(".")) -> None:
     selected = [
         Requirement(item)
         for item in project["dependency-groups"][profile]
-        if isinstance(item, str) and Requirement(item).name == FIXTURE
+        if isinstance(item, str) and Requirement(item).name in FIXTURES
     ]
-    fixture_version = version(FIXTURE)
-    if len(selected) != 1 or str(selected[0].specifier) != f"=={fixture_version}":
+    if len(selected) != 1:
         raise ValueError(
-            f"Installed {FIXTURE} {fixture_version} does not match the exact "
+            f"The {profile} group must pin exactly one HA test fixture "
+            f"({' or '.join(FIXTURES)})"
+        )
+    fixture = selected[0].name
+    try:
+        fixture_version = version(fixture)
+    except PackageNotFoundError:
+        fixture_version = "(not installed)"
+    if str(selected[0].specifier) != f"=={fixture_version}":
+        raise ValueError(
+            f"Installed {fixture} {fixture_version} does not match the exact "
             f"{profile} group pin; synchronize the correct locked environment"
         )
     ha_requirements = [
         Requirement(item)
-        for item in requires(FIXTURE) or []
+        for item in requires(fixture) or []
         if Requirement(item).name == "homeassistant"
     ]
     if len(ha_requirements) != 1 or str(ha_requirements[0].specifier) != f"=={runtime}":
         raise ValueError(
-            f"Fixture {fixture_version} does not require installed HA {runtime}; "
-            "do not override fixture dependencies to claim compatibility"
+            f"Fixture {fixture} {fixture_version} does not require installed "
+            f"HA {runtime}; do not override fixture dependencies to claim compatibility"
         )
     print(
         f"Compatibility ({profile}): declared minimum {minimum}, "
-        f"installed HA {runtime}, fixture {fixture_version}"
+        f"installed HA {runtime}, fixture {fixture} {fixture_version}"
     )
 
 
