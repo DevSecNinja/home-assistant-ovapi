@@ -48,7 +48,7 @@
       description: "Update the exact minimum HA fixture only with the supported floor",
       matchManagers: ["pep621"],
       matchFileNames: ["pyproject.toml"],
-      matchPackageNames: ["pytest-homeassistant-custom-component"],
+      matchPackageNames: ["pytest-homeassistant"],
       matchDepTypes: ["dependency-groups"],
       matchJsonata: ["managerData.depGroup = 'minimum'"],
       enabled: false,

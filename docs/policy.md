@@ -124,14 +124,15 @@ operator data, raw responses or error bodies go to Recorder, restore state,
 diagnostics, logs or files. Consequently, there are no historical departure
 sensors/statistics or native departure-time automations.
 
-HA 2026.10's WebSocket writer can log outgoing/coalesced frames at DEBUG and pending
+HA's WebSocket writer (source checked for 2026.11.0 and 2026.12.4) can log
+outgoing/coalesced frames at DEBUG and pending
 frames during slow-client errors. The integration adds a narrow logging filter to
 `homeassistant.components.websocket_api.http.connection`, replacing only records
 containing our board/departure payload keys. It does not alter log levels, disable
 other logging or remove payloads from the actual authorized connection. Tests
 exercise real DEBUG-enabled HA WebSockets and coalesced/slow-client log records.
 This source-verified compatibility guard must be rechecked on HA upgrades.
-The HA 2026.10 HTTP configuration view does not log response bodies, and its
+The HA HTTP configuration view (same releases) does not log response bodies, and its
 flow-subscription WebSocket excludes user/reconfigure flows. Real HTTP tests with
 the relevant core loggers at DEBUG verify that synthetic directory/route labels
 are absent. No additional broad logging filter is installed for discovery.

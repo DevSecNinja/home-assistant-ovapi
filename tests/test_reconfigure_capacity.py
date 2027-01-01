@@ -335,7 +335,7 @@ async def test_concurrent_manual_replacements_batch_at_capacity(hass, api, freez
 async def test_abort_inflight_manual_replacement_cannot_restore_target(
     hass, api, freezer, abort
 ):
-    from tests.harness import AiohttpClientMockResponse
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
     entry = await prepare(hass, api)
     coordinator = get_coordinator(hass)
@@ -396,7 +396,7 @@ async def test_abort_inflight_manual_replacement_cannot_restore_target(
 async def test_late_replacement_keeps_old_board_and_reports_cooldown(
     hass, api, freezer
 ):
-    from tests.harness import AiohttpClientMockResponse
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
     first = await prepare(hass, api)
     second = hass.config_entries.async_entries("ovapi")[1]

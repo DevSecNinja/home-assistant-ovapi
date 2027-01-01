@@ -13,7 +13,7 @@ import yaml
 
 from scripts import check_compatibility as compatibility
 
-DEV_FIXTURE, MINIMUM_FIXTURE = compatibility.FIXTURES
+FIXTURE = compatibility.FIXTURE
 
 # The inherited workflow manager's regex, with Python-style named groups.
 RENOVATE_WORKFLOW_VERSION = re.compile(
@@ -161,13 +161,13 @@ def test_ci_mise_version_drift_rejected(mise_ci, field, failure):
 @pytest.fixture
 def compatibility_project(tmp_path, monkeypatch):
     """Small metadata-only project, independent of the active test runtime."""
-    (tmp_path / "hacs.json").write_text(json.dumps({"homeassistant": "2026.10.0"}))
+    (tmp_path / "hacs.json").write_text(json.dumps({"homeassistant": "2026.11.0"}))
     (tmp_path / "pyproject.toml").write_text(
         "[dependency-groups]\n"
         'dev = ["pytest-homeassistant==2026.12.4"]\n'
-        'minimum = ["pytest-homeassistant-custom-component==0.13.371"]\n'
+        'minimum = ["pytest-homeassistant==2026.11.0"]\n'
     )
-    installed = {"homeassistant": "2026.12.4", DEV_FIXTURE: "2026.12.4"}
+    installed = {"homeassistant": "2026.12.4", FIXTURE: "2026.12.4"}
     dependencies = ["homeassistant==2026.12.4", "pytest>=9"]
 
     def installed_version(name: str) -> str:
@@ -211,18 +211,17 @@ def test_current_runtime_can_be_newer(compatibility_project, capsys):
     root, _, _ = compatibility_project
     compatibility.check_compatibility(root=root)
     assert (
-        "declared minimum 2026.10.0, installed HA 2026.12.4, "
+        "declared minimum 2026.11.0, installed HA 2026.12.4, "
         "fixture pytest-homeassistant 2026.12.4"
     ) in capsys.readouterr().out
 
 
 def test_matching_minimum(compatibility_project, capsys):
     root, installed, dependencies = compatibility_project
-    del installed[DEV_FIXTURE]
-    installed.update({"homeassistant": "2026.10.0", MINIMUM_FIXTURE: "0.13.371"})
-    dependencies[0] = "homeassistant==2026.10.0"
+    installed.update({"homeassistant": "2026.11.0", FIXTURE: "2026.11.0"})
+    dependencies[0] = "homeassistant==2026.11.0"
     compatibility.check_compatibility("minimum", root)
-    assert f"fixture {MINIMUM_FIXTURE} 0.13.371" in capsys.readouterr().out
+    assert f"fixture {FIXTURE} 2026.11.0" in capsys.readouterr().out
 
 
 def test_minimum_newer_than_tested_runtime(compatibility_project):
@@ -240,31 +239,30 @@ def test_minimum_must_be_exactly_exercised(compatibility_project):
 
 def test_changed_minimum_cannot_leave_stale_fixture(compatibility_project):
     root, installed, dependencies = compatibility_project
-    (root / "hacs.json").write_text('{"homeassistant": "2026.9.0"}')
-    installed.update({"homeassistant": "2026.10.0", MINIMUM_FIXTURE: "0.13.371"})
-    dependencies[0] = "homeassistant==2026.10.0"
+    (root / "hacs.json").write_text('{"homeassistant": "2026.10.0"}')
+    installed.update({"homeassistant": "2026.11.0", FIXTURE: "2026.11.0"})
+    dependencies[0] = "homeassistant==2026.11.0"
     with pytest.raises(ValueError, match="must equal hacs.json"):
         compatibility.check_compatibility("minimum", root)
 
 
 def test_stale_lock(compatibility_project):
     root, installed, _ = compatibility_project
-    installed[DEV_FIXTURE] = "2026.12.3"
+    installed[FIXTURE] = "2026.11.0"
     with pytest.raises(ValueError, match="does not match the exact dev group pin"):
         compatibility.check_compatibility(root=root)
 
 
-def test_wrong_group_environment(compatibility_project):
+def test_fixture_not_installed(compatibility_project):
     root, installed, _ = compatibility_project
-    del installed[DEV_FIXTURE]
-    installed[MINIMUM_FIXTURE] = "0.13.371"
+    del installed[FIXTURE]
     with pytest.raises(ValueError, match="not installed.*exact dev group pin"):
         compatibility.check_compatibility(root=root)
 
 
 @pytest.mark.parametrize(
     "requirements",
-    [[], ["homeassistant==2026.10.0"], ["homeassistant>=2026.10.0"]],
+    [[], ["homeassistant==2026.11.0"], ["homeassistant>=2026.11.0"]],
 )
 def test_fixture_dependency_must_not_be_overridden(compatibility_project, requirements):
     root, _, dependencies = compatibility_project
@@ -277,13 +275,13 @@ def test_fixture_dependency_must_not_be_overridden(compatibility_project, requir
     "group",
     [
         '["pytest"]',
-        f'["{DEV_FIXTURE}==2026.12.4", "{MINIMUM_FIXTURE}==0.13.371"]',
+        f'["{FIXTURE}==2026.12.4", "{FIXTURE}==2026.11.0"]',
     ],
 )
-def test_group_must_pin_one_fixture(compatibility_project, group):
+def test_group_must_pin_fixture_once(compatibility_project, group):
     root, _, _ = compatibility_project
     (root / "pyproject.toml").write_text(f"[dependency-groups]\ndev = {group}\n")
-    with pytest.raises(ValueError, match="must pin exactly one HA test fixture"):
+    with pytest.raises(ValueError, match=f"must pin {FIXTURE} exactly once"):
         compatibility.check_compatibility(root=root)
 
 

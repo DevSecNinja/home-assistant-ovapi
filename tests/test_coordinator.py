@@ -11,10 +11,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import async_fire_time_changed
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
 from custom_components.ovapi.client import ApiError
 from custom_components.ovapi.coordinator import get_coordinator
-from tests.harness import AiohttpClientMockResponse, async_fire_time_changed
 
 from .test_init import make_entry, setup_entry
 

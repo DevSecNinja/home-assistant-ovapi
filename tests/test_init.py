@@ -5,9 +5,9 @@ from unittest.mock import patch
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.ovapi.coordinator import identity
-from tests.harness import MockConfigEntry
 
 
 def make_entry(hass, stop="01234567", name="Amsterdam Amstel", **options):

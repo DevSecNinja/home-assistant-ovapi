@@ -8,9 +8,9 @@ requires-python = "==3.14.11"
 dependencies = []
 
 [dependency-groups]
-# Home Assistant's own test package; its release pins the matching HA exactly.
-# pytest-cov and pytest-timeout came transitively with the former
-# pytest-homeassistant-custom-component fixture and are pinned here instead.
+# Home Assistant's own test package; each release pins the matching HA exactly.
+# pytest-cov and pytest-timeout are not among its dependencies, so each group
+# pins them explicitly.
 dev = [
   "pytest-homeassistant==2026.12.4",
   "pytest-cov==7.1.0",
@@ -20,25 +20,16 @@ dev = [
 ]
 # This fixture's own HA pin must equal hacs.json's declared minimum.
 # Update deliberately with the supported floor, not with routine dev updates.
-# pytest-homeassistant starts at HA 2026.11.0, so the 2026.10.0 floor keeps the
-# deprecated pytest-homeassistant-custom-component release that pins it.
-minimum = ["pytest-homeassistant-custom-component==0.13.371"]
+minimum = [
+  "pytest-homeassistant==2026.11.0",
+  "pytest-cov==7.1.0",
+  "pytest-timeout==2.4.0",
+]
 # The frontend must equal the dev HA core's frontend manifest requirement.
 e2e = ["home-assistant-frontend==20261125.7", "playwright==1.66.0"]
 
 [tool.uv]
 conflicts = [[{ group = "dev" }, { group = "minimum" }]]
-# Security floors for test-only packages that Home Assistant pins exactly.
-# Overrides apply to every group, including `minimum`, and stop security
-# updates from failing as unresolvable. Remove each line once both pinned
-# Home Assistant versions require at least that version.
-override-dependencies = [
-  # HA 2026.10.x pins pillow==12.3.0; 13.0.0 fixes all open advisories
-  # except GHSA-rr9w-vmjp-9cg9, which has no patched release yet.
-  "pillow>=13.0.0",
-  # HA 2026.10.0 (the `minimum` group) pins uv==0.12.23; GHSA-hq85-5cpj-mr62.
-  "uv>=0.13.4",
-]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

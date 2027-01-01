@@ -7,8 +7,7 @@ then use the [companion Lovelace cards](https://github.com/DevSecNinja/lovelace-
 for upcoming departures and local "leave in" countdowns.
 
 **Custom integration, not an officially rated Gold/Platinum integration.**
-Home Assistant 2026.10 or newer is required. This repository is HACS-ready; the
-integration has no release publication automation yet.
+Home Assistant 2026.11 or newer is required. This repository is HACS-ready.
 [Nederlands](docs/README.nl.md).
 
 ## Important boundaries
@@ -48,7 +47,7 @@ manual steps:
 4. Open **Settings > Devices & services > Add integration > OVAPI**.
 5. Add a favourite as described below. Install the companion cards separately.
 
-No package or release publication is performed by the repository's CI.
+release-please publishes GitHub releases; no package is published elsewhere.
 Original light/dark icons and logos are bundled with the integration and served
 locally by Home Assistant. No separate brands submission or UI asset download is
 needed on supported HA versions.
