@@ -11,12 +11,12 @@ from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ovapi.client import ApiError
 from custom_components.ovapi.combined import combined_identity
 from custom_components.ovapi.coordinator import get_coordinator
 from custom_components.ovapi.diagnostics import async_get_config_entry_diagnostics
+from tests.harness import MockConfigEntry
 
 from .test_coordinator import tick
 from .test_init import make_entry

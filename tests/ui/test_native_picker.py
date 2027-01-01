@@ -447,9 +447,7 @@ async def test_native_picker(
             attempts = 0
 
             async def manual_response(method, request_url, data):
-                from pytest_homeassistant_custom_component.test_util.aiohttp import (
-                    AiohttpClientMockResponse,
-                )
+                from tests.harness import AiohttpClientMockResponse
 
                 nonlocal attempts
                 attempts += 1
