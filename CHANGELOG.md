@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/DevSecNinja/home-assistant-ovapi/compare/v0.1.0...v0.2.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* require Home Assistant 2026.11.0 or newer ([#103](https://github.com/DevSecNinja/home-assistant-ovapi/issues/103))
+
+### Features
+
+* require Home Assistant 2026.11.0 or newer ([#103](https://github.com/DevSecNinja/home-assistant-ovapi/issues/103)) ([01d1930](https://github.com/DevSecNinja/home-assistant-ovapi/commit/01d1930a30e6e83f0de12d621015d5935d7ac1d1))
+
+
+### Bug Fixes
+
+* **ci:** drop the workflow-level write grant from config-sync ([#81](https://github.com/DevSecNinja/home-assistant-ovapi/issues/81)) ([76cf41d](https://github.com/DevSecNinja/home-assistant-ovapi/commit/76cf41de9c9ae8c57f3371de85a45860eab8d7b6))
+* **ci:** let Renovate track the hassfest and HACS action pins ([#105](https://github.com/DevSecNinja/home-assistant-ovapi/issues/105)) ([9f6a366](https://github.com/DevSecNinja/home-assistant-ovapi/commit/9f6a366ad2943e4536b0c5f7b559ce0b7409c4e8))
+* **deps:** override pillow and uv floors in the test harness ([#95](https://github.com/DevSecNinja/home-assistant-ovapi/issues/95)) ([2f78f75](https://github.com/DevSecNinja/home-assistant-ovapi/commit/2f78f753032030c14cb7d66673841eeee43a55a8))
+
 ## 0.1.0 (2026-11-08)
 
 
