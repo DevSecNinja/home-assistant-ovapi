@@ -17,8 +17,8 @@ mise exec -- lefthook run pre-commit
 ```
 
 Python 3.14.8 and uv 0.12.20 are pinned in `.mise.toml`; `uv.lock` pins both
-test environments: development HA 2026.10.1 / pytest-homeassistant-custom-component
-0.13.372, and declared minimum HA 2026.10.0 / fixture 0.13.371. Commands use
+test environments: development HA 2026.12.4 / pytest-homeassistant 2026.12.4,
+and declared minimum HA 2026.11.0 / pytest-homeassistant 2026.11.0. Commands use
 `--locked`: dependency drift fails instead of silently updating the lock.
 Both test tasks fail unless every integration
 module exceeds 95% statement **and** branch coverage; config flow requires 100%
@@ -64,9 +64,23 @@ fixture release for the `minimum` group, run `mise exec -- uv lock`, and run
 the exact-runtime check. Routine development-fixture/Renovate updates must **not**
 automatically raise the minimum; keep the minimum profile intact and test both.
 Renovate therefore excludes only this fixture in the `minimum` dependency group;
-the development fixture remains managed. Fixture 0.13.372 requires HA 2026.10.1
-and cannot replace minimum fixture 0.13.371 while the supported floor is 2026.10.0.
+the development fixture remains managed.
 There is no arbitrary maximum HA version or runtime rejection of manual installs.
+
+#### HA test fixture package
+
+Both groups use Home Assistant's own
+[`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which
+HA core publishes for each release and which pins that HA version exactly.
+It replaces `pytest-homeassistant-custom-component`, whose maintainer marked it
+broken once HA core shipped its own package. `pytest-homeassistant` starts at
+HA 2026.11.0, which is why that is the supported floor. The two groups pin
+different releases of the same package, so they stay mutually exclusive. Tests
+import helpers from `pytest_homeassistant` directly, and the plugin registers
+itself through a pytest entry point. `pytest-cov` and `pytest-timeout` are not
+among its dependencies, so each group pins them. `-p no:respx` follows
+`pytest-homeassistant`'s setup: it lets HA install its httpx alias before respx
+loads, while HA's HTTP mocks still use respx directly.
 
 ### Integration release identity
 
@@ -103,6 +117,12 @@ mise run test-ui
 ```
 
 The optional locked `e2e` group provides HA's matching frontend and Playwright.
+Its `home-assistant-frontend` pin must equal the requirement in the development
+HA core's `homeassistant/components/frontend/manifest.json` (20261125.7 for HA
+2026.12.4). Renovate can't read that manifest, and the newest frontend usually
+targets the next HA beta, so frontend updates wait for approval on the dependency
+dashboard and never automerge. When Renovate moves `pytest-homeassistant` to a
+new HA release, approve or hand-edit the frontend to that release's requirement.
 The normal/minimum suites exclude the `frontend` marker; they still exercise real
 HTTP config/options/reconfigure serialization. `test-ui` launches an isolated HA
 fixture on loopback and a browser, intercepts upstream HTTP with synthetic data,
@@ -121,11 +141,14 @@ server pause. A failed request returns a preserved form; resubmission waits
 automatically. Checkboxes are exercised through native keyboard/label interaction,
 not injected application state.
 
-Run the same browser checks on the declared minimum without mixing fixture groups:
+Run the same browser checks on the declared minimum without mixing fixture groups.
+The `e2e` group's frontend follows the development HA, so overlay the release
+HA 2026.11.0's frontend manifest requires:
 
 ```sh
 UV_PROJECT_ENVIRONMENT=.venv-minimum OVAPI_UI_ARTIFACTS=.ha-e2e/minimum-evidence \
   mise exec -- uv run --locked --no-default-groups --group minimum --group e2e \
+  --with home-assistant-frontend==20261028.4 \
   pytest tests/ui/test_native_picker.py -m frontend --no-cov --timeout=60
 ```
 
@@ -158,7 +181,7 @@ the unchanged card selector with an unavailable combined entity. The artifact
 records the bundle SHA-256 and actual upstream count (one batched request, unchanged
 by combining, editing or card rendering). Without `OVAPI_CARD_BUNDLE`, only this
 optional browser test skips. Use the minimum environment/group flags above to
-repeat against HA 2026.10.0. The current frontend's default overview uses its own
+repeat against HA 2026.11.0. The current frontend's default overview uses its own
 strategy, so this harness creates a separate named storage dashboard.
 
 For local diagnostic device-page proof and the peer's grouped walking-aware

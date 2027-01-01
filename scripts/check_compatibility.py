@@ -4,12 +4,13 @@ import argparse
 import json
 import re
 import tomllib
-from importlib.metadata import requires, version
+from importlib.metadata import PackageNotFoundError, requires, version
 from pathlib import Path
 
 from packaging.requirements import Requirement
 
-FIXTURE = "pytest-homeassistant-custom-component"
+# Home Assistant's own test package; each release pins its HA version exactly.
+FIXTURE = "pytest-homeassistant"
 
 
 def stable_version(value: object) -> tuple[int, int, int]:
@@ -47,8 +48,13 @@ def check_compatibility(profile: str = "dev", root: Path = Path(".")) -> None:
         for item in project["dependency-groups"][profile]
         if isinstance(item, str) and Requirement(item).name == FIXTURE
     ]
-    fixture_version = version(FIXTURE)
-    if len(selected) != 1 or str(selected[0].specifier) != f"=={fixture_version}":
+    if len(selected) != 1:
+        raise ValueError(f"The {profile} group must pin {FIXTURE} exactly once")
+    try:
+        fixture_version = version(FIXTURE)
+    except PackageNotFoundError:
+        fixture_version = "(not installed)"
+    if str(selected[0].specifier) != f"=={fixture_version}":
         raise ValueError(
             f"Installed {FIXTURE} {fixture_version} does not match the exact "
             f"{profile} group pin; synchronize the correct locked environment"
@@ -60,12 +66,12 @@ def check_compatibility(profile: str = "dev", root: Path = Path(".")) -> None:
     ]
     if len(ha_requirements) != 1 or str(ha_requirements[0].specifier) != f"=={runtime}":
         raise ValueError(
-            f"Fixture {fixture_version} does not require installed HA {runtime}; "
-            "do not override fixture dependencies to claim compatibility"
+            f"Fixture {FIXTURE} {fixture_version} does not require installed "
+            f"HA {runtime}; do not override fixture dependencies to claim compatibility"
         )
     print(
         f"Compatibility ({profile}): declared minimum {minimum}, "
-        f"installed HA {runtime}, fixture {fixture_version}"
+        f"installed HA {runtime}, fixture {FIXTURE} {fixture_version}"
     )
 
 

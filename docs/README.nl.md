@@ -5,8 +5,7 @@ Gebruik de [bijbehorende kaarten](https://github.com/DevSecNinja/lovelace-ovapi)
 voor vertrektijden, bekende vertragingen/uitval en een lokale "vertrek over"-teller.
 
 **Aangepaste integratie, geen officieel Gold/Platinum-keurmerk.**
-Home Assistant 2026.10 of nieuwer is vereist. Releasepublicatie is nog niet
-geautomatiseerd.
+Home Assistant 2026.11 of nieuwer is vereist.
 
 ## Installeren en instellen
 

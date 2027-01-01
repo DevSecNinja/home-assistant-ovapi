@@ -8,36 +8,35 @@ requires-python = "==3.14.11"
 dependencies = []
 
 [dependency-groups]
+# Home Assistant's own test package; each release pins the matching HA exactly.
+# pytest-cov and pytest-timeout are not among its dependencies, so each group
+# pins them explicitly.
 dev = [
-  "pytest-homeassistant-custom-component==0.13.375",
+  "pytest-homeassistant==2026.12.4",
+  "pytest-cov==7.1.0",
+  "pytest-timeout==2.4.0",
   "mypy==2.4.1",
   "ruff==0.17.7",
 ]
 # This fixture's own HA pin must equal hacs.json's declared minimum.
 # Update deliberately with the supported floor, not with routine dev updates.
-minimum = ["pytest-homeassistant-custom-component==0.13.371"]
-e2e = ["home-assistant-frontend==20260930.5", "playwright==1.66.0"]
+minimum = [
+  "pytest-homeassistant==2026.11.0",
+  "pytest-cov==7.1.0",
+  "pytest-timeout==2.4.0",
+]
+# The frontend must equal the dev HA core's frontend manifest requirement.
+e2e = ["home-assistant-frontend==20261125.7", "playwright==1.66.0"]
 
 [tool.uv]
 conflicts = [[{ group = "dev" }, { group = "minimum" }]]
-# Security floors for test-only packages that Home Assistant pins exactly.
-# Overrides apply to every group, including `minimum`, and stop security
-# updates from failing as unresolvable. Remove each line once both pinned
-# Home Assistant versions require at least that version.
-override-dependencies = [
-  # HA 2026.10.x pins pillow==12.3.0; 13.0.0 fixes all open advisories
-  # except GHSA-rr9w-vmjp-9cg9, which has no patched release yet.
-  "pillow>=13.0.0",
-  # HA 2026.10.0 (the `minimum` group) pins uv==0.12.23; GHSA-hq85-5cpj-mr62.
-  "uv>=0.13.4",
-]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-m 'not frontend' --disable-socket --allow-unix-socket --cov=custom_components.ovapi --cov-branch --cov-report=term-missing --cov-report=json:coverage.json"
+addopts = "-p no:respx -m 'not frontend' --disable-socket --allow-unix-socket --cov=custom_components.ovapi --cov-branch --cov-report=term-missing --cov-report=json:coverage.json"
 markers = ["frontend: optional actual HA frontend browser evidence (requires e2e group)"]
 
 [tool.coverage.run]

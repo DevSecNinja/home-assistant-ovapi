@@ -33,20 +33,22 @@
       allowedVersions: "<3.15",
     },
     {
-      // The e2e group's frontend must be the release the pinned HA core's
+      // The e2e group's frontend must be the release the dev HA core's
       // frontend manifest requires (docs/development.md). Renovate can't read
-      // that manifest, so it would pair a newer frontend with the older test
-      // backends (#86). Update it by hand together with the HA fixtures.
-      description: "Keep home-assistant-frontend on the pinned HA core's frontend; update it with the HA fixtures, not on its own",
+      // that manifest and would pair the newest frontend, usually built for the
+      // next HA beta, with the pinned test backend (#86). Let Renovate propose
+      // frontend updates for approval, and merge only the matching release.
+      description: "Propose home-assistant-frontend updates for approval; keep it equal to the pinned HA core's frontend requirement",
       matchManagers: ["pep621"],
       matchPackageNames: ["home-assistant-frontend"],
-      enabled: false,
+      dependencyDashboardApproval: true,
+      automerge: false,
     },
     {
       description: "Update the exact minimum HA fixture only with the supported floor",
       matchManagers: ["pep621"],
       matchFileNames: ["pyproject.toml"],
-      matchPackageNames: ["pytest-homeassistant-custom-component"],
+      matchPackageNames: ["pytest-homeassistant"],
       matchDepTypes: ["dependency-groups"],
       matchJsonata: ["managerData.depGroup = 'minimum'"],
       enabled: false,
