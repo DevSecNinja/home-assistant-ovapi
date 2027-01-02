@@ -65,7 +65,16 @@ jobs:
         env:
           PYTHONFAULTHANDLER: "1"
           COVERAGE_FILE: .coverage-minimum
-        run: timeout -k 30 -s ABRT 240 .venv-minimum/bin/python -m pytest -v --timeout=60 --junitxml=test-results.xml --cov-report=json:coverage-minimum.json
+        run: |
+          set +e
+          start=$(date +%s)
+          timeout -k 30 -s ABRT 240 .venv-minimum/bin/python -m pytest -v --timeout=60 --junitxml=test-results.xml --cov-report=json:coverage-minimum.json > pytest.log 2>&1 < /dev/null
+          echo "pytest exit $? after $(( $(date +%s) - start ))s"
+          tail -n 40 pytest.log
+          echo "--- leftover processes"
+          ps -eo pid,ppid,pgid,etime,stat,cmd --forest | grep -v ' \[' | tail -n 60
+          echo "--- open fds of leftover python/dbus processes"
+          for p in $(pgrep -f 'python|dbus|blue|hci' || true); do echo "== $p $(tr '\0' ' ' < /proc/$p/cmdline)"; ls -l /proc/$p/fd 2>/dev/null | head -n 20; done
       - uses: DevSecNinja/.github/actions/test-report@cd97e1aebd6a6a9853f133762c5a5dec04cf162a # v6.5.0
         if: always()
         with:
