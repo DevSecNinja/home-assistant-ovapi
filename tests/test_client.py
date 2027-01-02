@@ -194,7 +194,9 @@ async def test_invalid_stops_no_requests(api, stops):
 
 
 @pytest.mark.parametrize(
-    "body", [b"not json", b"[]", b"\xff", b"x" * (MAX_RESPONSE_BYTES + 1)]
+    "body",
+    [b"not json", b"[]", b"\xff", b"x" * (MAX_RESPONSE_BYTES + 1)],
+    ids=["not-json", "list", "invalid-utf8", "oversized"],
 )
 async def test_invalid_network_body(api, body):
     api.get("http://v0.ovapi.nl/tpc/01234567/departures", content=body)
