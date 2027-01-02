@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/DevSecNinja/home-assistant-ovapi/compare/v0.2.0...v0.2.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** pin HA's bluetooth requirements in the minimum test group ([#110](https://github.com/DevSecNinja/home-assistant-ovapi/issues/110)) ([65fbec9](https://github.com/DevSecNinja/home-assistant-ovapi/commit/65fbec949d2d88fcf187c83a16c79fe59b063036))
+
 ## [0.2.0](https://github.com/DevSecNinja/home-assistant-ovapi/compare/v0.1.0...v0.2.0) (2027-01-01)
 
 
