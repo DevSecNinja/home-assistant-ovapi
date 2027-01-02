@@ -2,6 +2,22 @@
 
 import pytest
 
+# A failing test prints its ID in full, and pytest 9.0 (the minimum fixture's
+# pin) doesn't shorten large parameter values. A megabyte-long ID stalls the
+# GitHub Actions log stream until the job times out.
+MAX_NODEID_LENGTH = 1000
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Fail collection when a parameter value leaks into an oversized test ID."""
+    oversized = [item for item in items if len(item.nodeid) > MAX_NODEID_LENGTH]
+    if oversized:
+        names = ", ".join(f"{item.nodeid[:80]}..." for item in oversized)
+        raise pytest.UsageError(
+            f"Test IDs longer than {MAX_NODEID_LENGTH} characters; "
+            f"give these parametrize cases explicit ids: {names}"
+        )
+
 
 @pytest.fixture(autouse=True)
 def custom_integrations(enable_custom_integrations: None) -> None:

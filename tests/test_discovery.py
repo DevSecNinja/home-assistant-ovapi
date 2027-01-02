@@ -231,6 +231,7 @@ async def test_area_transport_errors(api, code, status, error):
         ("gzip", gzip.compress(b"{}") + b"trailing", "invalid_data"),
         ("gzip", gzip.compress(b"x" * (MAX_RESPONSE_BYTES + 1)), "response_too_large"),
     ],
+    ids=["br", "gzip-broken", "gzip-truncated", "gzip-trailing", "gzip-oversized"],
 )
 async def test_bounded_decompression(api, encoding, body, error):
     api.get(
