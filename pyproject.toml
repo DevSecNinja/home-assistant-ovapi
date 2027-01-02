@@ -15,8 +15,8 @@ dev = [
   "pytest-homeassistant==2026.12.4",
   "pytest-cov==7.1.0",
   "pytest-timeout==2.4.0",
-  "mypy==2.4.1",
-  "ruff==0.17.7",
+  "mypy==2.5.0",
+  "ruff==0.17.8",
 ]
 # This fixture's own HA pin must equal hacs.json's declared minimum.
 # Update deliberately with the supported floor, not with routine dev updates.
@@ -26,7 +26,7 @@ minimum = [
   "pytest-timeout==2.4.0",
 ]
 # The frontend must equal the dev HA core's frontend manifest requirement.
-e2e = ["home-assistant-frontend==20261125.7", "playwright==1.66.0"]
+e2e = ["home-assistant-frontend==20261125.7", "playwright==1.66.1"]
 
 [tool.uv]
 conflicts = [[{ group = "dev" }, { group = "minimum" }]]
