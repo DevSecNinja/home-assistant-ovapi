@@ -78,7 +78,12 @@ HA 2026.11.0, which is why that is the supported floor. The two groups pin
 different releases of the same package, so they stay mutually exclusive. Tests
 import helpers from `pytest_homeassistant` directly, and the plugin registers
 itself through a pytest entry point. `pytest-cov` and `pytest-timeout` are not
-among its dependencies, so each group pins them. `-p no:respx` follows
+among its dependencies, so each group pins them. The 2026.11.0 release keeps
+HA's bluetooth requirements in a `bluetooth` extra, yet its session-wide
+`mock_bluetooth_adapters` fixture patches `habluetooth` internals for every test.
+The `minimum` group therefore installs `pytest-homeassistant[bluetooth]` so lock
+maintenance can't float `habluetooth` to a release those patches no longer fit
+(habluetooth 10 dropped `habluetooth.util.recover_adapter`). `-p no:respx` follows
 `pytest-homeassistant`'s setup: it lets HA install its httpx alias before respx
 loads, while HA's HTTP mocks still use respx directly.
 

@@ -20,8 +20,10 @@ dev = [
 ]
 # This fixture's own HA pin must equal hacs.json's declared minimum.
 # Update deliberately with the supported floor, not with routine dev updates.
+# The bluetooth extra applies this HA release's exact habluetooth pins, which the
+# fixture's always-on bluetooth mocks need; without it habluetooth floats freely.
 minimum = [
-  "pytest-homeassistant==2026.11.0",
+  "pytest-homeassistant[bluetooth]==2026.11.0",
   "pytest-cov==7.1.0",
   "pytest-timeout==2.4.0",
 ]
