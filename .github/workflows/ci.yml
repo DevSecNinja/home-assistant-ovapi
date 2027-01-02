@@ -52,10 +52,20 @@ jobs:
         if: matrix.runtime == 'locked'
         env:
           PYTEST_ADDOPTS: --junitxml=test-results.xml
-      - run: mise run test-minimum
+      - name: diag sync
         if: matrix.runtime == 'minimum'
         env:
-          PYTEST_ADDOPTS: --junitxml=test-results.xml
+          UV_PROJECT_ENVIRONMENT: .venv-minimum
+        run: timeout -k 10 180 mise exec -- uv sync --locked --only-group minimum
+      - name: diag compat
+        if: matrix.runtime == 'minimum'
+        run: timeout -k 10 60 .venv-minimum/bin/python scripts/check_compatibility.py minimum
+      - name: diag pytest
+        if: matrix.runtime == 'minimum'
+        env:
+          PYTHONFAULTHANDLER: "1"
+          COVERAGE_FILE: .coverage-minimum
+        run: timeout -k 30 -s ABRT 240 .venv-minimum/bin/python -m pytest -v --timeout=60 --junitxml=test-results.xml --cov-report=json:coverage-minimum.json
       - uses: DevSecNinja/.github/actions/test-report@cd97e1aebd6a6a9853f133762c5a5dec04cf162a # v6.5.0
         if: always()
         with:
